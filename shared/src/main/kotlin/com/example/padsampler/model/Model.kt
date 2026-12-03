@@ -4,7 +4,7 @@ import kotlin.math.abs
 import kotlin.math.log10
 import kotlin.math.pow
 
-enum class Screen { SESSION, MIXER, DRUMS, KEYS }
+enum class Screen { SESSION, MIXER, DRUMS, KEYS, CHORDS }
 
 /** Mod donjeg reda padova (dugme "Stop Solo Mute"): crveno, plavo, žuto, pa ponovo crveno. */
 enum class BottomMode {
@@ -82,7 +82,10 @@ class LiveState(
     val keysTransport: Int = 0,
     val drumStep: Int = -1,
     /** Korak Keys patterna koji svira (-1 = ne svira). */
-    val keysStep: Int = -1
+    val keysStep: Int = -1,
+    /** CHORDS: transport i pozicija u patternu (tickovi, -1 = ne svira). */
+    val chordsTransport: Int = 0,
+    val chordsPos: Float = -1f
 )
 
 /** Ono što LED-ovi na Launchpadu trebaju znati osim LiveState. */
@@ -118,7 +121,9 @@ data class PadConfig(
     /** Pad nastao iz Drums (Print to pad): pattern i kit, da se može ponovo otvoriti i izmijeniti. */
     val studio: DrumsState? = null,
     /** Pad nastao iz Keys (Print to pad): zvuk sintisajzera i piano roll. */
-    val keys: KeysState? = null
+    val keys: KeysState? = null,
+    /** Pad nastao iz CHORDS (Print to pad): zvuk i progresija. */
+    val chords: ChordsState? = null
 )
 
 /** Sve što se sprema između pokretanja. */
@@ -141,7 +146,9 @@ data class SessionData(
     /** Drums (kit + pattern) sesije. Fajlovi zvukova su u istom folderu kao semplovi (samples/). */
     val drums: DrumsState? = null,
     /** Keys (sintisajzer + piano roll) sesije. */
-    val keys: KeysState? = null
+    val keys: KeysState? = null,
+    /** CHORDS (zvuk + progresija) sesije. */
+    val chords: ChordsState? = null
 ) {
     /**
      * Podfolder svakog fajla u izvozu (.padsession): sempl pada ide u folder svoje labele (Drums, Bass, Vocal...),

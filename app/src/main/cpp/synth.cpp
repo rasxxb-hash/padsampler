@@ -201,15 +201,18 @@ void Synth::noteOn(int note, float velocity) {
             for (auto& v : mVoices) if (v.age < slot->age) slot = &v;
         }
     }
-    // poly glide: od zadnje odsvirane note
+    // poly glide: od zadnje odsvirane note, ali ne unutar akorda (note u razmaku < 30 ms ne klize jedna od druge)
+    const bool chordNote = mFrames - mLastOnFrame < static_cast<int64_t>(mRate) * 3 / 100;
+    mLastOnFrame = mFrames;
+    const bool polyGlide = glide && !chordNote;
     double from = slot->pitch;
-    if (glide) {
+    if (polyGlide) {
         uint32_t best = 0;
         for (const auto& v : mVoices) if (v.active && v.age >= best) { best = v.age; from = v.pitch; }
     }
     const bool wasActive = slot->active;
-    startVoice(*slot, note, velocity, true, glide);
-    if (glide && !wasActive) slot->pitch = from;
+    startVoice(*slot, note, velocity, true, polyGlide);
+    if (polyGlide && !wasActive) slot->pitch = from;
 }
 
 void Synth::noteOff(int note) {
@@ -253,6 +256,8 @@ void Synth::silence() {
 }
 
 void Synth::render(float* out, int32_t frames, int sampleRate) {
+    mRate = sampleRate > 0 ? sampleRate : mRate;
+    mFrames += frames;
     if (sampleRate <= 0) return;
     const double fs = sampleRate;
     float p[kSynthParamCount];

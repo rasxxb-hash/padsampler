@@ -153,6 +153,8 @@ fun FlatButton(
     textColor: Color = Color.White,
     enabled: Boolean = true,
     maxLines: Int = 1,
+    /** Vodoravni razmak teksta od ivice (KILL SWITCH u uskoj koloni: manji, da "SWITCH" stane). */
+    hPadding: androidx.compose.ui.unit.Dp = 12.dp,
     onClick: () -> Unit
 ) {
     val shape = rShape(12)
@@ -170,7 +172,7 @@ fun FlatButton(
                 else Modifier.border(1.dp, Color.White.copy(alpha = 0.06f), shape)
             )
             .then(if (enabled) Modifier.clickable(interactionSource = source, indication = null) { onClick() } else Modifier)
-            .padding(horizontal = 12.dp, vertical = if (LocalDense.current) 5.dp else 10.dp),
+            .padding(horizontal = hPadding, vertical = if (LocalDense.current) 5.dp else 10.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(

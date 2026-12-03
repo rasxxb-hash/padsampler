@@ -31,6 +31,12 @@ import com.example.padsampler.platform.Platform
 import com.example.padsampler.studio.DrumMachine
 import com.example.padsampler.studio.UserDrumKits
 import com.example.padsampler.studio.KeysMachine
+import com.example.padsampler.studio.ChordsMachine
+import com.example.padsampler.model.Chord
+import com.example.padsampler.model.ChordBar
+import com.example.padsampler.model.Chords
+import com.example.padsampler.model.ChordsLayout
+import com.example.padsampler.model.ChordsState
 import com.example.padsampler.midi.KeyboardListener
 import com.example.padsampler.midi.MidiKeyboard
 import com.example.padsampler.data.MidiMapStore
@@ -154,6 +160,8 @@ class SamplerViewModel(private val platform: Platform) : ViewModel(), MidiListen
     val printTarget: StateFlow<Int?> = _printTarget
     /** Keys (Studio): sintisajzer + piano roll, svira kroz master (isti transport kao Drums). */
     val keys = KeysMachine(onChanged = { scheduleSave() })
+    /** CHORDS (Studio): progresija akorda, svoj sintisajzer (PART_CHORDS), svoj Play. */
+    val chords = ChordsMachine(onChanged = { scheduleSave() })
     private val presets = SynthPresets(platform.filesDir)
     val builtInPresets: List<SynthPreset> get() = presets.builtIn
     private val _userPresets = MutableStateFlow<List<SynthPreset>>(emptyList())
@@ -198,7 +206,7 @@ class SamplerViewModel(private val platform: Platform) : ViewModel(), MidiListen
      * pošto ih je dobio. Ostali CC-ovi ostaju UNKNOWN i LaunchpadSurface ih ne šalje.
      */
     private fun ledPicture(cs: ControlState, live: LiveState): LedPicture {
-        val pic = LaunchpadLeds.compose(cs, live, drums.state.value, keys.state.value, keys.held.value)
+        val pic = LaunchpadLeds.compose(cs, live, drums.state.value, keys.state.value, keys.held.value, chords.state.value, chords.held.value)
         for (cc in pic.cc.indices) if (!isLedCc(cc)) pic.cc[cc] = LedPicture.UNKNOWN
         return pic
     }
@@ -214,6 +222,10 @@ class SamplerViewModel(private val platform: Platform) : ViewModel(), MidiListen
         keys.startTransport = {
             if (_linkOn.value) NativeAudio.linkStart()
             NativeAudio.studioPlay(NativeAudio.PART_KEYS)
+        }
+        chords.startTransport = {
+            if (_linkOn.value) NativeAudio.linkStart()
+            NativeAudio.studioPlay(NativeAudio.PART_CHORDS)
         }
         viewModelScope.launch(Dispatchers.Default) {
             if (!NativeAudio.start()) {
@@ -254,6 +266,7 @@ class SamplerViewModel(private val platform: Platform) : ViewModel(), MidiListen
             ensureDrumKit()
             if (legacy != null) scheduleSave()
             keys.setState(saved.keys ?: KeysState())
+            chords.setState(saved.chords ?: freshChords())
             _userPresets.value = presets.user()
             _midiMap.value = midiMapStore.load()
             _midiPresets.value = midiMapStore.loadPresets()
@@ -273,6 +286,7 @@ class SamplerViewModel(private val platform: Platform) : ViewModel(), MidiListen
                 NativeAudio.pollState(stateBytes, stateFloats)
                 val studioPos = NativeAudio.studioPosition(NativeAudio.PART_DRUMS)
                 val keysPos = NativeAudio.studioPosition(NativeAudio.PART_KEYS)
+                val chordsTransport = NativeAudio.studioTransport(NativeAudio.PART_CHORDS)
                 val snapshot = LiveState(
                     slotStates = stateBytes.copyOf(),
                     levels = stateFloats.copyOfRange(0, 8),
@@ -282,13 +296,16 @@ class SamplerViewModel(private val platform: Platform) : ViewModel(), MidiListen
                     drumsTransport = NativeAudio.studioTransport(NativeAudio.PART_DRUMS),
                     keysTransport = NativeAudio.studioTransport(NativeAudio.PART_KEYS),
                     drumStep = if (studioPos >= 0f) (studioPos / NativeAudio.TICKS_PER_STEP).toInt() else -1,
-                    keysStep = if (keysPos >= 0f) (keysPos / NativeAudio.TICKS_PER_STEP).toInt() else -1
+                    keysStep = if (keysPos >= 0f) (keysPos / NativeAudio.TICKS_PER_STEP).toInt() else -1,
+                    chordsTransport = chordsTransport,
+                    chordsPos = NativeAudio.studioPosition(NativeAudio.PART_CHORDS)
                 )
                 _live.value = snapshot
                 keys.tick(snapshot.barPhase, snapshot.keysTransport)   // odbrojavanje / kraj snimanja
                 setClock.tick(
                     snapshot.slotStates.any { it.toInt() == NativeAudio.PLAYING } ||
-                        snapshot.drumsTransport == NativeAudio.STUDIO_PLAYING || snapshot.keysTransport == NativeAudio.STUDIO_PLAYING
+                        snapshot.drumsTransport == NativeAudio.STUDIO_PLAYING || snapshot.keysTransport == NativeAudio.STUDIO_PLAYING ||
+                        snapshot.chordsTransport == NativeAudio.STUDIO_PLAYING
                 )
                 _stretching.value = NativeAudio.stretchPending()
                 val pp = NativeAudio.previewProgress()
@@ -366,6 +383,7 @@ class SamplerViewModel(private val platform: Platform) : ViewModel(), MidiListen
         NativeAudio.stopAll()
         NativeAudio.studioStop(NativeAudio.PART_ALL)
         keys.allNotesOff()
+        chords.allNotesOff()
         if (_linkOn.value) NativeAudio.linkStop()
     }
 
@@ -386,11 +404,13 @@ class SamplerViewModel(private val platform: Platform) : ViewModel(), MidiListen
     fun studioUndo(redo: Boolean): Boolean = when (_control.value.screen) {
         Screen.DRUMS -> { if (redo) drums.redo() else drums.undo(); true }
         Screen.KEYS -> { if (redo) keys.redo() else keys.undo(); true }
+        Screen.CHORDS -> { if (redo) chords.redo() else chords.undo(); true }
         else -> false
     }
 
     fun setScreen(screen: Screen) {
         if (screen != Screen.KEYS) keys.allNotesOff()   // note sa Launchpad klavijature ne ostaju da sviraju
+        if (screen != Screen.CHORDS) chords.allNotesOff()
         // Patterni Drums i Keys sviraju dok ih korisnik sam ne zaustavi (i na drugim ekranima)
         _control.update { it.copy(screen = screen) }
     }
@@ -415,6 +435,35 @@ class SamplerViewModel(private val platform: Platform) : ViewModel(), MidiListen
         if (!audioReady) return
         if (_linkOn.value && NativeAudio.studioTransport(NativeAudio.PART_KEYS) == NativeAudio.STUDIO_STOPPED) NativeAudio.linkStart()
         keys.togglePlay()
+    }
+
+    // ---------------------------------------------------------------- CHORDS (Studio)
+
+    /** Play/Stop CHORDS progresije (samo CHORDS). Sa Linkom pokreće i transport kod drugih. */
+    fun chordsTogglePlay() {
+        if (!audioReady) return
+        chords.togglePlay()
+    }
+
+    fun chordsLoadPreset(p: SynthPreset) = chords.loadPreset(p)
+
+    /** Početno stanje CHORDS: zvuk "Warm Pad" sa malo reverba, progresija Pop I-V-vi-IV u C. */
+    private fun freshChords(): ChordsState {
+        val s = ChordsState()
+        val p = presets.builtIn.firstOrNull { it.name == ChordsLayout.DEFAULT_PRESET }
+        val params = SynthParams.all.map { d ->
+            when {
+                d.id == SynthParams.ARP_ON -> 0f
+                d.id == SynthParams.FX_REVERB_MIX -> 0.25f
+                p == null || d.id in SynthParams.KEEP_ON_PRESET -> s.params.getOrElse(d.id) { d.def }
+                else -> p.params.getOrElse(d.id) { d.def }
+            }
+        }
+        val pop = Chords.PROGRESSIONS.first()
+        return s.copy(
+            params = params, presetName = p?.name ?: "Init",
+            chords = pop.chords.map { (off, t) -> ChordBar(Chord(off % 12, t)) }, bars = pop.chords.size
+        )
     }
 
     /** REC u Keys (aplikacija i Launchpad CC 29): odbrojavanje 1 takt ako ne svira, pa snimanje; ponovo = kraj. */
@@ -537,6 +586,26 @@ class SamplerViewModel(private val platform: Platform) : ViewModel(), MidiListen
     }
 
     fun loadPreset(p: SynthPreset) = keys.loadPreset(p)
+
+    /** Zvuk CHORDS kao svoj preset (isti spisak kao Keys). */
+    fun saveChordsPreset(name: String) {
+        val clean = name.trim().take(40)
+        if (clean.isEmpty()) return
+        chords.setPresetName(clean)
+        savePresetParams(clean, chords.state.value.params)
+    }
+
+    private fun savePresetParams(clean: String, params: List<Float>) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                presets.save(clean, params)
+                _userPresets.value = presets.user()
+                _message.value = "Preset saved: $clean"
+            } catch (e: Exception) {
+                _message.value = "Could not save the preset: ${e.message}"
+            }
+        }
+    }
 
     fun saveUserPreset(name: String) {
         val clean = name.trim().take(40)
@@ -1170,6 +1239,7 @@ class SamplerViewModel(private val platform: Platform) : ViewModel(), MidiListen
             drums.setState(data.drums ?: DrumsState())
             ensureDrumKit()
             keys.setState(data.keys ?: KeysState())
+            chords.setState(data.chords ?: freshChords())
             _printTarget.value = null
             _sessionName.value = data.name.ifBlank { info.name }
             store.save(snapshot())
@@ -1193,6 +1263,7 @@ class SamplerViewModel(private val platform: Platform) : ViewModel(), MidiListen
             drums.setState(DrumsState())
             ensureDrumKit()
             keys.setState(KeysState())
+            chords.setState(freshChords())
             _printTarget.value = null
             _control.update {
                 it.copy(
@@ -1367,7 +1438,7 @@ class SamplerViewModel(private val platform: Platform) : ViewModel(), MidiListen
         return SessionData(
             name = _sessionName.value, bpm = _bpm.value, pads = _pads.value.values.toList(),
             faders = c.faders, pans = c.pans, masterFilter = c.masterFilter, revSends = c.revSends, eqs = c.eqs, dlySends = c.dlySends, mutes = c.mutes, master = c.master, drums = drums.state.value,
-            keys = keys.state.value
+            keys = keys.state.value, chords = chords.state.value
         )
     }
 
@@ -1480,6 +1551,34 @@ class SamplerViewModel(private val platform: Platform) : ViewModel(), MidiListen
             scheduleSave()
             setScreen(Screen.KEYS)
             _message.value = "Editing keys of scene ${slot / Layout.TRACKS + 1}, track ${slot % Layout.TRACKS + 1}"
+        }
+    }
+
+    /** CHORDS progresija u wav na pad; labela = kategorija (Chords, Pads...). Pad pamti zvuk i progresiju. */
+    fun printChordsToPad(slot: Int, category: String) {
+        val label = category.trim().ifEmpty { "Chords" }
+        chords.setCategory(label)
+        val state = chords.state.value
+        if (!chords.hasContent()) {
+            _message.value = "Nothing to print: add chords first"
+            return
+        }
+        printStudio(slot, NativeAudio.PART_CHORDS, label, state.bars) { name, file, bpm ->
+            PadConfig(slot, name, file, true, bpm, label, null, null, null, state)
+        }
+    }
+
+    /** Pad nastao iz CHORDS: zvuk i progresija idu u CHORDS (zamjenjuju trenutne), za izmjenu i ponovni print. */
+    fun editPadInChords(slot: Int) {
+        val c = _pads.value[slot]?.chords ?: return
+        _editSlot.value = null
+        _editMode.value = false
+        _printTarget.value = slot
+        viewModelScope.launch(Dispatchers.IO) {
+            chords.setState(c)
+            scheduleSave()
+            setScreen(Screen.CHORDS)
+            _message.value = "Editing chords of scene ${slot / Layout.TRACKS + 1}, track ${slot % Layout.TRACKS + 1}"
         }
     }
 
@@ -1682,6 +1781,10 @@ class SamplerViewModel(private val platform: Platform) : ViewModel(), MidiListen
             keysPad(row, col, down)
             return
         }
+        if (_control.value.screen == Screen.CHORDS) {
+            chordsPad(row, col, down)
+            return
+        }
         if (!down) return
         when (_control.value.screen) {
             Screen.SESSION -> when (row) {
@@ -1698,7 +1801,22 @@ class SamplerViewModel(private val platform: Platform) : ViewModel(), MidiListen
                 setFader(col, Fader.valueForStep(step))
             }
             Screen.DRUMS -> drumsPad(row, col)
-            Screen.KEYS -> Unit
+            Screen.KEYS, Screen.CHORDS -> Unit
+        }
+    }
+
+    /** CHORDS na Launchpadu: redovi 1..7 x kolone 0..6 akordi tonaliteta (drži = svira), red 0 Play, oktava -/+, WRITE. */
+    private fun chordsPad(row: Int, col: Int, down: Boolean) {
+        if (row in 1..7) {
+            chords.lpPad(row, col, down)
+            return
+        }
+        if (!down || row != Layout.FUNCTION_ROW) return
+        when (col) {
+            ChordsLayout.COL_PLAY -> chordsTogglePlay()
+            ChordsLayout.COL_OCT_DOWN -> chords.shiftOctave(-1)
+            ChordsLayout.COL_OCT_UP -> chords.shiftOctave(+1)
+            ChordsLayout.COL_WRITE -> chords.toggleWrite()
         }
     }
 
@@ -1744,11 +1862,13 @@ class SamplerViewModel(private val platform: Platform) : ViewModel(), MidiListen
             LaunchpadLeds.CC_SESSION -> toggleScreen()
             LaunchpadLeds.CC_DRUMS -> setScreen(Screen.DRUMS)
             LaunchpadLeds.CC_KEYS -> setScreen(Screen.KEYS)
+            LaunchpadLeds.CC_USER -> setScreen(Screen.CHORDS)
             // CC 19 (desna kolona dolje): SESSION/MIXER stop/solo/mute; DRUMS/KEYS Play/Stop tog dijela
             LaunchpadLeds.CC_MODE -> when (screen) {
                 Screen.SESSION, Screen.MIXER -> cycleBottomMode()
                 Screen.DRUMS -> drumsTogglePlay()
                 Screen.KEYS -> keysTogglePlay()
+                Screen.CHORDS -> chordsTogglePlay()
             }
             // CC 29 na KEYS: REC
             LaunchpadLeds.CC_REC -> when (screen) {

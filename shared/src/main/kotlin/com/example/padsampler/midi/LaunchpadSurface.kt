@@ -2,6 +2,9 @@ package com.example.padsampler.midi
 
 import com.example.padsampler.audio.NativeAudio
 import com.example.padsampler.model.BottomMode
+import com.example.padsampler.model.Chords
+import com.example.padsampler.model.ChordsLayout
+import com.example.padsampler.model.ChordsState
 import com.example.padsampler.model.ControlState
 import com.example.padsampler.model.DrumLayout
 import com.example.padsampler.model.DrumsState
@@ -40,6 +43,8 @@ object LaunchpadLeds {
     const val CC_MODE = 19
     const val CC_DRUMS = 96
     const val CC_KEYS = 97
+    /** Dugme USER (Mini MK3, gornji red: 95 Session, 96 Drums, 97 Keys, 98 User) = CHORDS ekran. */
+    const val CC_USER = 98
     /** Strelica dolje (gornji red: gore 91, dolje 92, lijevo 93, desno 94) i REC u desnoj koloni (KEYS). */
     const val CC_DOWN = 92
     const val CC_REC = 29
@@ -49,7 +54,9 @@ object LaunchpadLeds {
         live: LiveState,
         drums: DrumsState = DrumsState(),
         keys: KeysState = KeysState(),
-        held: Set<Int> = emptySet()
+        held: Set<Int> = emptySet(),
+        chords: ChordsState = ChordsState(),
+        chordsHeld: Set<Int> = emptySet()
     ): LedPicture {
         val pic = LedPicture()
         java.util.Arrays.fill(pic.pad, LedPicture.OFF)
@@ -60,6 +67,7 @@ object LaunchpadLeds {
             Screen.MIXER -> composeMixer(pic, cs, live)
             Screen.DRUMS -> composeDrums(pic, live, drums)
             Screen.KEYS -> composeKeys(pic, live, keys, held)
+            Screen.CHORDS -> composeChords(pic, live, chords, chordsHeld)
         }
 
         // Dugmad
@@ -72,6 +80,7 @@ object LaunchpadLeds {
         }
         pic.cc[CC_DRUMS] = if (cs.screen == Screen.DRUMS) LaunchpadColors.WHITE else LaunchpadColors.GREY
         pic.cc[CC_KEYS] = if (cs.screen == Screen.KEYS) LaunchpadColors.WHITE else LaunchpadColors.GREY
+        pic.cc[CC_USER] = if (cs.screen == Screen.CHORDS) LaunchpadColors.WHITE else LaunchpadColors.GREY
         if (cs.screen == Screen.SESSION || cs.screen == Screen.MIXER) {
             pic.cc[CC_MODE] = when (cs.bottomMode) {
                 BottomMode.STOP -> LaunchpadColors.RED
@@ -84,6 +93,7 @@ object LaunchpadLeds {
         val transport = when (cs.screen) {
             Screen.DRUMS -> live.drumsTransport
             Screen.KEYS -> live.keysTransport
+            Screen.CHORDS -> live.chordsTransport
             else -> null
         }
         if (transport != null) {
@@ -222,6 +232,48 @@ object LaunchpadLeds {
         pic.pad[f + KeysLayout.COL_OCT_UP] = if (k.octave < KeysLayout.MAX_OCTAVE) LaunchpadColors.GREY else LedPicture.OFF
         // PLAY / STEP mod: žuto = STEP (programiranje), sivo = PLAY (sviranje)
         pic.pad[f + KeysLayout.COL_MODE] = if (k.lpStep) LaunchpadColors.YELLOW else LaunchpadColors.GREY
+    }
+
+    // CHORDS: boje po funkciji stupnja (tonika plava, subdominanta mint, dominanta narandžasta); trozvuk (red 7) jarko
+    private const val ORANGE = 9
+    private const val ORANGE_DIM = 11
+
+    /**
+     * CHORDS: redovi 7..1 x kolone 0..6 = akordi tonaliteta (varijanta x stupanj), kolona 7 ugašena; akord koji
+     * progresija svira i pad koji se drži bijeli. Red 0: Play, oktava -, oktava +, WRITE (žuto = uključeno).
+     */
+    private fun composeChords(pic: LedPicture, live: LiveState, c: ChordsState, held: Set<Int>) {
+        val playing = if (live.chordsPos >= 0f) Chords.chordAt(c, live.chordsPos)?.chord else null
+        for (row in 1..7) for (col in 0..6) {
+            val ch = ChordsLayout.lpChord(c, row, col) ?: continue
+            val bright = row == 7
+            val color = when (Chords.function(col)) {
+                0 -> if (bright) LaunchpadColors.BLUE else LaunchpadColors.BLUE_DIM
+                1 -> if (bright) LaunchpadColors.MINT else LaunchpadColors.MINT_DIM
+                else -> if (bright) ORANGE else ORANGE_DIM
+            }
+            pic.pad[row * 8 + col] = if (ch == playing && row == 7) LaunchpadColors.WHITE else color
+        }
+        if (held.isNotEmpty()) markHeldChords(pic, c, held)
+        val f = Layout.FUNCTION_ROW * 8
+        pic.pad[f + ChordsLayout.COL_PLAY] = when (live.chordsTransport) {
+            NativeAudio.STUDIO_PLAYING -> LaunchpadColors.GREEN
+            NativeAudio.STUDIO_QUEUED -> LedPicture.flash(GREEN_DIM, LaunchpadColors.GREEN)
+            else -> GREEN_DIM
+        }
+        pic.pad[f + ChordsLayout.COL_OCT_DOWN] = if (c.octave > ChordsLayout.MIN_OCTAVE) LaunchpadColors.GREY else LedPicture.OFF
+        pic.pad[f + ChordsLayout.COL_OCT_UP] = if (c.octave < ChordsLayout.MAX_OCTAVE) LaunchpadColors.GREY else LedPicture.OFF
+        pic.pad[f + ChordsLayout.COL_WRITE] = if (c.lpWrite) LaunchpadColors.YELLOW else LaunchpadColors.GREY
+    }
+
+    /** Pad čiji akord sadrži baš note koje se drže (pritisnut pad) svijetli bijelo. */
+    private fun markHeldChords(pic: LedPicture, c: ChordsState, held: Set<Int>) {
+        val pcs = held.map { it % 12 }.toSet()
+        for (row in 1..7) for (col in 0..6) {
+            val ch = ChordsLayout.lpChord(c, row, col) ?: continue
+            val chordPcs = ch.type.intervals.map { (ch.root + it) % 12 }.toSet()
+            if (chordPcs == pcs) pic.pad[row * 8 + col] = LaunchpadColors.WHITE
+        }
     }
 
     private fun trackPlaying(live: LiveState, track: Int): Boolean {

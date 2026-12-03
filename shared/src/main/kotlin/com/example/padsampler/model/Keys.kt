@@ -97,7 +97,8 @@ object SynthParams {
         SynthParamDef(A_SUSTAIN, "SUSTAIN", 0f, 1f, 0.8f, SynthParamDef.Kind.PERCENT),
         SynthParamDef(A_RELEASE, "RELEASE", 0.001f, 10f, 0.2f, SynthParamDef.Kind.SECONDS),
         SynthParamDef(GLIDE, "GLIDE", 0f, 2f, 0f, SynthParamDef.Kind.LINEAR),
-        SynthParamDef(VOICES, "VOICES", 1f, 8f, 1f, SynthParamDef.Kind.INT),
+        // podrazumijevano poly 8 (korisnik 3. 12. 2026: akordi sa MIDI klavijature); mono = VOICES 1
+        SynthParamDef(VOICES, "VOICES", 1f, 8f, 8f, SynthParamDef.Kind.INT),
         SynthParamDef(VOLUME, "VOLUME", 0f, 1f, 0.7f, SynthParamDef.Kind.PERCENT),
         SynthParamDef(ARP_ON, "ARP", 0f, 1f, 0f, SynthParamDef.Kind.CHOICE, listOf("OFF", "ON")),
         SynthParamDef(ARP_MODE, "MODE", 0f, 4f, 0f, SynthParamDef.Kind.CHOICE, listOf("UP", "DOWN", "UP/DN", "RANDOM", "PLAYED")),

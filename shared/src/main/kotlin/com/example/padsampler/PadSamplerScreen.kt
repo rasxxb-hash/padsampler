@@ -33,7 +33,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.produceState
 import kotlinx.coroutines.delay
 import com.example.padsampler.ui.SetClockDialog
-import com.example.padsampler.ui.currentTimeText
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,6 +66,7 @@ import com.example.padsampler.ui.AppHeader
 import com.example.padsampler.ui.ChannelStrip
 import com.example.padsampler.ui.DrumsScreen
 import com.example.padsampler.ui.KeysScreen
+import com.example.padsampler.ui.ChordsScreen
 import com.example.padsampler.ui.PanelColor
 import com.example.padsampler.ui.SessionScreen
 import com.example.padsampler.ui.SideMenu
@@ -107,7 +107,6 @@ fun PadSamplerScreen(vm: SamplerViewModel) {
     var setClockDialog by remember { mutableStateOf(false) }
     val setClockState by vm.setClock.state.collectAsState()
     // trenutno vrijeme (osvježava se svake sekunde, mijenja se jednom u minuti) i baterija (Android, svakih 30 s)
-    val nowText by produceState(currentTimeText()) { while (true) { value = currentTimeText(); delay(1000) } }
     var settingsDialog by remember { mutableStateOf(false) }
     var setListDialog by remember { mutableStateOf(false) }
     var aboutDialog by remember { mutableStateOf(false) }
@@ -165,7 +164,6 @@ fun PadSamplerScreen(vm: SamplerViewModel) {
                 onMenu = { menuOpen = true },
                 onEdit = { vm.setEditMode(!editMode) },
                 onStopAll = { vm.stopAll() },
-                now = nowText,
                 battery = battery,
                 setClock = setClockState,
                 onSetClock = { setClockDialog = true },
@@ -212,6 +210,12 @@ fun PadSamplerScreen(vm: SamplerViewModel) {
                         .weight(1f)
                         .fillMaxHeight()
                 )
+                Screen.CHORDS -> ChordsScreen(
+                    vm = vm, live = live,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                )
             }
 
             // -------------------------------------------------------- master (telefon: samo na SESSION i MIXER,
@@ -253,7 +257,8 @@ fun PadSamplerScreen(vm: SamplerViewModel) {
             onLinkOffset = { vm.changeLinkOffset(it) },
             onAbout = { aboutDialog = true },
             batteryRestricted = remember(menuOpen) { ui.batteryRestricted() },
-            onBattery = { ui.openBatterySettings() }
+            onBattery = { ui.openBatterySettings() },
+            sessionName = sessionName
         )
     }
     if (browserSlot != null || drumBrowserLane != null) BrowserScreen(vm)
@@ -496,6 +501,9 @@ fun PadSamplerScreen(vm: SamplerViewModel) {
                         }
                         if (config.keys != null) {
                             Button(onClick = { vm.editPadInKeys(dialogSlot) }) { Text("Edit in Keys (replaces the current synth sound and notes)") }
+                        }
+                        if (config.chords != null) {
+                            Button(onClick = { vm.editPadInChords(dialogSlot) }) { Text("Edit in Chords (replaces the current chords and sound)") }
                         }
                         TextButton(onClick = { vm.removeSample(dialogSlot) }) { Text("Remove sample") }
                     }

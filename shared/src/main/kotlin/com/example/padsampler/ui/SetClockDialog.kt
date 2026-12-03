@@ -12,13 +12,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.padsampler.model.SetClock
 import com.example.padsampler.model.SetClockState
-import java.time.LocalTime
-import java.time.format.DateTimeFormatter
-
-private val HM = DateTimeFormatter.ofPattern("HH:mm")
-
-/** Trenutno vrijeme za gornju traku (24 h). */
-fun currentTimeText(): String = LocalTime.now().format(HM)
 
 /** Dodir na sat seta: trajanje seta, prikaz proteklo/preostalo, reset. */
 @OptIn(ExperimentalLayoutApi::class)

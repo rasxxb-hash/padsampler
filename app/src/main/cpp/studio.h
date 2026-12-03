@@ -26,10 +26,10 @@ namespace padsampler {
 
 constexpr int kTicksPerBeat = 96;
 constexpr int kTicksPerBar = 4 * kTicksPerBeat;
-constexpr int kMaxPatternBars = 8;
+constexpr int kMaxPatternBars = 16;   // Drums/Keys do 8 (UI), CHORDS do 16 (12-bar blues)
 constexpr int kDrumLanes = 8;
-constexpr int kStudioParts = 2;
-enum StudioPart { kPartDrums = 0, kPartKeys = 1 };
+constexpr int kStudioParts = 3;
+enum StudioPart { kPartDrums = 0, kPartKeys = 1, kPartChords = 2 };
 enum StudioTransport { kStudioStopped = 0, kStudioQueued = 1, kStudioPlaying = 2 };
 
 struct NoteEvent {
@@ -150,7 +150,9 @@ public:
     ~Studio() override;
 
     DrumKit& drums() { return mDrums; }
-    Synth& synth() { return *mSynth; }
+    Synth& synth() { return *mChains[0].syn; }   // Keys
+    // Sintisajzer dijela (Keys ili CHORDS: svaki ima svoj lanac synth + arp + efekti); nullptr za ostale.
+    Synth* synthOf(int part) { const int c = chainOf(part); return c < 0 ? nullptr : mChains[c].syn.get(); }
 
     // ---- bilo koja nit osim audio
     void setPattern(int part, int bars, const NoteEvent* events, int count);
@@ -216,10 +218,16 @@ private:
                      double framesPerBar);
     void renderClick(float* out, int32_t frames, int sampleRate, double barPos, double framesPerBar);
 
+    // Lanac sintisajzera: arpeggiator (instrument dijela) -> synth -> efekti. [0] = Keys, [1] = CHORDS.
+    struct SynthChain {
+        std::unique_ptr<Synth> syn;
+        std::unique_ptr<Arpeggiator> arp;
+        std::unique_ptr<KeysFx> fx;
+    };
+    static int chainOf(int part) { return part == kPartKeys ? 0 : part == kPartChords ? 1 : -1; }
+
     DrumKit mDrums;
-    std::unique_ptr<Synth> mSynth;   // Keys (synth.h)
-    std::unique_ptr<Arpeggiator> mArp;   // Keys: arpeggiator ispred sintisajzera (instrument dijela Keys)
-    std::unique_ptr<KeysFx> mFx;         // Keys: efekti poslije sintisajzera
+    std::array<SynthChain, 2> mChains;
     std::array<Published<Pattern>, kStudioParts> mPatterns;
     Queue mQueue;
 

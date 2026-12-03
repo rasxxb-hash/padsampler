@@ -346,7 +346,7 @@ fun KeysScreen(vm: SamplerViewModel, live: LiveState, modifier: Modifier = Modif
             onPrint = { slot, cat -> vm.printKeysToPad(slot, cat) }
         ) { printDialog = false }
     }
-    if (presetDialog) PresetDialog(vm, k) { presetDialog = false }
+    if (presetDialog) PresetDialog(vm, k.presetName, { vm.loadPreset(it) }, { vm.saveUserPreset(it) }) { presetDialog = false }
     val midiChoice by vm.midiChoice.collectAsState()
     midiChoice?.takeIf { !it.drums }?.let { MidiPartDialog(vm, it) }
     if (clearDialog) {
@@ -1035,9 +1035,16 @@ private fun KeyboardMenu(vm: SamplerViewModel) {
 }
 
 @Composable
-private fun PresetDialog(vm: SamplerViewModel, k: KeysState, onClose: () -> Unit) {
+/** Preseti sintisajzera (Keys i CHORDS): ugrađeni po grupama, svoji, spremanje trenutnog zvuka. */
+internal fun PresetDialog(
+    vm: SamplerViewModel,
+    currentName: String,
+    onLoad: (com.example.padsampler.studio.SynthPreset) -> Unit,
+    onSave: (String) -> Unit,
+    onClose: () -> Unit
+) {
     val user by vm.userPresets.collectAsState()
-    var name by remember { mutableStateOf(if (vm.builtInPresets.any { it.name == k.presetName }) "" else k.presetName) }
+    var name by remember { mutableStateOf(if (vm.builtInPresets.any { it.name == currentName }) "" else currentName) }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text("Synth presets") },
@@ -1057,14 +1064,14 @@ private fun PresetDialog(vm: SamplerViewModel, k: KeysState, onClose: () -> Unit
                             Text(p.category, color = TextFaint, fontSize = 10.sp, letterSpacing = 1.sp)
                         }
                         lastCat = p.category
-                        PresetRow(p.name, p.name == k.presetName, null) { vm.loadPreset(p); onClose() }
+                        PresetRow(p.name, p.name == currentName, null) { onLoad(p); onClose() }
                     }
                     Spacer(Modifier.height(6.dp))
                     Text("MY PRESETS", color = TextFaint, fontSize = 10.sp, letterSpacing = 1.sp)
                     if (user.isEmpty()) Text("None yet", color = TextDim, fontSize = 12.sp)
                     for (p in user) {
-                        PresetRow(p.name, p.name == k.presetName, onDelete = { vm.deleteUserPreset(p.name) }) {
-                            vm.loadPreset(p); onClose()
+                        PresetRow(p.name, p.name == currentName, onDelete = { vm.deleteUserPreset(p.name) }) {
+                            onLoad(p); onClose()
                         }
                     }
                 }
@@ -1073,7 +1080,7 @@ private fun PresetDialog(vm: SamplerViewModel, k: KeysState, onClose: () -> Unit
                         value = name, onValueChange = { name = it.take(40) }, singleLine = true,
                         label = { Text("Save current sound as") }, modifier = Modifier.weight(1f)
                     )
-                    TextButton(enabled = name.isNotBlank(), onClick = { vm.saveUserPreset(name); onClose() }) { Text("Save") }
+                    TextButton(enabled = name.isNotBlank(), onClick = { onSave(name); onClose() }) { Text("Save") }
                 }
             }
         },

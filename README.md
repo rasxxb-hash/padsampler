@@ -21,6 +21,10 @@ By **[Nerd Instruments](https://nerd-instruments.net)** · Free and open source 
 | **Keys: piano roll** | **Keys: synth** |
 | ![Keys piano roll](docs/images/keys.png) | ![Keys synth knobs](docs/images/keys-synth.png) |
 
+**Chords**: the current and next chord in big letters while the progression plays.
+
+![Chords](docs/images/chords.png)
+
 ---
 
 ## Features
@@ -52,13 +56,18 @@ By **[Nerd Instruments](https://nerd-instruments.net)** · Free and open source 
 - Effects: drive, chorus, tempo-synced ping-pong delay, reverb.
 - **Import MIDI** files, MIDI keyboard with pitch bend and mod wheel, MIDI learn for every knob, with mapping presets you can save, export and share (`.padmidi`).
 
+**Chords**
+- A chord progression in time (1–16 bars, two chords per bar if you like) with its own synth, the current and next chord shown big on screen.
+- Key and major/minor, ready progressions (Pop, Axis, Canon, Jazz ii–V–I, 12-bar Blues, minor...), 8 playing styles (hold, stabs, strum, arpeggio...), smooth voice leading and bass.
+- Play chords of the key from the Launchpad (User button) and write them into the progression.
+
 **Print to pad**
-- Render a Drums or Keys pattern to a seamless loop on any pad, in time with the session.
+- Render a Drums, Keys or Chords pattern to a seamless loop on any pad, in time with the session.
 
 **Sync and control**
 - **Ableton Link**: shared tempo, beat and start/stop with Ableton Live and other Link apps on the same network,
   plus **Link Audio** (send the master output to Live).
-- **Novation Launchpad Mini MK3**: clip grid, mixer, Drums and Keys pages with LED feedback.
+- **Novation Launchpad Mini MK3**: clip grid, mixer, Drums, Keys and Chords pages with LED feedback.
 
 **Sessions**
 - Named sessions saved with copies of their samples; export/import as one `.padsession` file — move a set
@@ -68,7 +77,7 @@ By **[Nerd Instruments](https://nerd-instruments.net)** · Free and open source 
 **Made for live use**
 - Everything works offline. The screen stays on, audio keeps running in the background (Android).
 - Low latency: Oboe on Android, WASAPI or ASIO on Windows.
-- Set timer (elapsed / remaining, warning before the end), clock and battery level on screen.
+- Set timer (elapsed / remaining, warning before the end) and battery level on screen.
 - Phone layout with large touch targets.
 
 ## Requirements

@@ -49,10 +49,9 @@ fun SideRail(
     onEdit: () -> Unit,
     onStopAll: () -> Unit,
     modifier: Modifier = Modifier,
-    /** Trenutno vrijeme ("22:47") i baterija (Android; null = ne prikazuje se), iznad STOP ALL. */
-    now: String? = null,
+    /** Baterija (Android, Windows laptop; null = ne prikazuje se), iznad KILL SWITCH. Sat je izbačen (korisnik 3. 12. 2026). */
     battery: BatteryInfo? = null,
-    /** Sat seta (iznad sata); null = ne prikazuje se. */
+    /** Sat seta (ispod EDIT); null = ne prikazuje se. */
     setClock: SetClockState? = null,
     onSetClock: () -> Unit = {}
 ) {
@@ -74,20 +73,18 @@ fun SideRail(
             color = if (editMode) EditBorder else PanelColor,
             textColor = if (editMode) Color.Black else Color.White
         ) { onEdit() }
-        Spacer(Modifier.weight(1f))
+        // SET odmah ispod EDIT (korisnik 3. 12. 2026), baterija dolje iznad KILL SWITCH
         if (setClock != null) SetClockRail(setClock, onSetClock)
-        // okvir kao polje tempa (Lcd); sat mint, Inter, iste veličine kao SET (korisnik 22. 11. 2026)
-        if (now != null || battery != null) Column(
+        Spacer(Modifier.weight(1f))
+        // baterija bez crnog okvira, na pozadini kolone (korisnik 3. 12. 2026)
+        if (battery != null) Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(rShape(12))
-                .background(Lcd)
-                .padding(vertical = 10.dp),
+                .padding(vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            if (now != null) Text(now, color = AccentBright, fontSize = 15.sp, fontFamily = AppFonts.inter, fontWeight = FontWeight.SemiBold, maxLines = 1, style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
-            if (battery != null) BatteryView(battery, compact = false)
+            BatteryView(battery, compact = false)
         }
         // zaustavlja sve odmah (trackovi, Drums, Keys); korisnik 22. 11. 2026: "KILL SWITCH" umjesto "STOP ALL"
         FlatButton(
@@ -96,7 +93,8 @@ fun SideRail(
                 .fillMaxWidth()
                 .height(72.dp),
             color = StopRedBottom,
-            maxLines = 2
+            maxLines = 2,
+            hPadding = 2.dp
         ) { onStopAll() }
     }
 }
@@ -146,7 +144,9 @@ fun BoxScope.SideMenu(
     onLinkOffset: (Int) -> Unit,
     onAbout: () -> Unit,
     batteryRestricted: Boolean? = null,
-    onBattery: () -> Unit = {}
+    onBattery: () -> Unit = {},
+    /** Ime učitane sesije, prvo u odjeljku SESSION (korisnik 3. 12. 2026; prije u gornjoj traci). */
+    sessionName: String = ""
 ) {
     // zatamnjenje: dodir zatvara meni
     Box(
@@ -187,6 +187,11 @@ fun BoxScope.SideMenu(
         ) { onEdit(); onClose() }
 
         MenuSection("SESSION")
+        Text(
+            "Loaded: " + sessionName.ifBlank { "Untitled session" },
+            color = AccentBright, fontSize = 13.sp,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
+        )
         MenuItem("Save session…") { onSave(); onClose() }
         MenuItem("Export session…", "Project file + samples in folders") { onExport(); onClose() }
         MenuItem("Load session…") { onLoad(); onClose() }

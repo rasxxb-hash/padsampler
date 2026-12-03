@@ -163,6 +163,38 @@ static void testStudioKeys() {
     std::printf("ok Studio Keys: offline render\n");
 }
 
+// CHORDS (3. 12. 2026): svoj lanac sintisajzera; parametri Keys ga ne diraju i obrnuto.
+static void testStudioChords() {
+    Studio st;
+    CHECK(st.synthOf(kPartKeys) == &st.synth());
+    CHECK(st.synthOf(kPartChords) != nullptr && st.synthOf(kPartChords) != &st.synth());
+    CHECK(st.synthOf(kPartDrums) == nullptr);
+    st.synth().setParam(kVolume, 0.0f);                // Keys utišan
+    st.synthOf(kPartChords)->setParam(kVolume, 0.8f);
+    NoteEvent ev[] = {{0, 384, 60, 1.0f}, {0, 384, 64, 1.0f}, {0, 384, 67, 1.0f}};
+    st.setPattern(kPartKeys, 1, ev, 3);
+    st.setPattern(kPartChords, 16, ev, 3);              // 16 taktova (12-bar blues stane)
+    CHECK(st.pattern(kPartChords)->bars == 16);
+    CHECK(peak(st.renderOffline(kPartKeys, 120.0, kRate)) < 1e-4f);
+    auto out = st.renderOffline(kPartChords, 120.0, kRate);
+    CHECK(out.size() == 16u * 96000u * 2);
+    CHECK(peak(out) > 0.05f);
+    // transport je odvojen: Play CHORDS ne pokreće Keys
+    st.play(kPartChords);
+    std::vector<float> buf(2 * 256, 0.0f);
+    st.renderAux(buf.data(), 256, kRate, 0, 0.0, 96000.0);
+    st.renderAux(buf.data(), 256, kRate, 1, 0.0, 96000.0);
+    CHECK(st.transport(kPartChords) == kStudioPlaying);
+    CHECK(st.transport(kPartKeys) == kStudioStopped);
+    // akord = 3 glasa (poly), ne jedan ton
+    st.synthOf(kPartChords)->setParam(kVoices, 8.0f);
+    st.setPattern(kPartChords, 1, ev, 3);
+    st.play(kPartChords);
+    for (int i = 0; i < 4; ++i) st.renderAux(buf.data(), 256, kRate, 2 + i, 0.0, 96000.0);
+    CHECK(st.synthOf(kPartChords)->activeVoices() == 3);
+    std::printf("ok Studio CHORDS: svoj sintisajzer, 16 taktova, svoj transport\n");
+}
+
 static void testPitchBend() {
     Synth s;
     cleanSaw(s);
@@ -367,6 +399,7 @@ int main() {
     testMonoLegatoGlide();
     testPolySteal();
     testStudioKeys();
+    testStudioChords();
     testPitchBend();
     testArp();
     testFx();

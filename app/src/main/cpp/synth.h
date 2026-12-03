@@ -121,6 +121,10 @@ private:
     // mono: držane note (zadnja ima prednost)
     std::array<int, 16> mHeld{};
     int mHeldCount = 0;
+    // poly glide samo za pojedinačne note: nota unutar 30 ms od prethodne je dio akorda i ne klizi
+    int64_t mFrames = 0;           // odsvirani frameovi (render)
+    int64_t mLastOnFrame = -1000000;
+    int mRate = 48000;
 };
 
 }  // namespace padsampler

@@ -31,6 +31,8 @@ Oznake: [A] samo Android, [W] samo Windows, bez oznake = obje platforme.
 - [x] Efekti u mikseru, faza 4: limiter na masteru (umjesto tvrdog klipa)
 - [x] Keys: ORCHESTRA preseti (truba, sax, violina, čelo...) + VIBRATO i VEL>TONE u sintisajzeru (22. 11. 2026)
 - [ ] Izvoz sesije za Ableton Live (korisnici pitaju; kasnije)
+- [x] CHORDS ekran (USER, CC 98): progresija akorda u tempu, krupan prikaz trenutnog i sljedećeg, akordi na Launchpadu, Print to pad (3. 12. 2026, vidi SPECIFIKACIJA "CHORDS")
+- [x] Sat (trenutno vrijeme) izbačen iz lijeve kolone, na svim uređajima: na telefonu KILL SWITCH nije stao (3. 12. 2026)
 
 ## Provjeriti na uređajima
 - [ ] Android: latencija pad -> zvuk na Redmi Pad SE [A]

@@ -71,8 +71,9 @@ fun AppHeader(
         horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp)
     ) {
         LogoMark()
-        Text(
-            "PadSampler", color = TextMain, fontSize = if (compact) 11.5.sp else 15.5.sp, fontFamily = AppFonts.audiowide, maxLines = 1,
+        // telefon: bez natpisa (samo logo), da stane i peti tab CHORDS (3. 12. 2026)
+        if (!compact) Text(
+            "PadSampler", color = TextMain, fontSize = 15.5.sp, fontFamily = AppFonts.audiowide, maxLines = 1,
             // blagi sjaj, kao da natpis svijetli
             style = androidx.compose.ui.text.TextStyle(
                 shadow = androidx.compose.ui.graphics.Shadow(Color.White.copy(alpha = 0.55f), blurRadius = 14f)
@@ -90,21 +91,11 @@ fun AppHeader(
             Tab("MIXER", screen == Screen.MIXER, compact) { onScreen(Screen.MIXER) }
             Tab("DRUMS", screen == Screen.DRUMS, compact) { onScreen(Screen.DRUMS) }
             Tab("KEYS", screen == Screen.KEYS, compact) { onScreen(Screen.KEYS) }
+            Tab("CHORDS", screen == Screen.CHORDS, compact) { onScreen(Screen.CHORDS) }
         }
 
-        // Ime sesije zauzima slobodan prostor između tabova i metronoma (skraćuje se trotačkom). Sat seta, trenutno
-        // vrijeme i baterija su u lijevoj koloni (SideRail), da ime sesije ostane vidljivo (korisnik 19. 11. 2026).
-        Row(
-            modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 10.dp)
-        ) {
-            Text(
-                sessionName.ifBlank { "Untitled session" },
-                color = TextDim, fontSize = if (compact) 12.sp else 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = 4.dp).weight(1f)
-            )
-        }
+        // Ime sesije je u lijevoj koloni (SideRail, ispod SET; korisnik 3. 12. 2026); ovdje samo slobodan prostor.
+        Spacer(Modifier.weight(1f))
 
         Beats(barPhase)
 
@@ -117,7 +108,7 @@ fun AppHeader(
                 .background(if (linkOn) Color(0xFF1D2127) else Color(0xFF1B1E24))
                 .border(1.dp, if (linkOn) Accent.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.06f), linkShape)
                 .clickable { onLink() }
-                .padding(horizontal = 14.dp),
+                .padding(horizontal = if (compact) 10.dp else 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {

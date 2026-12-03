@@ -112,6 +112,7 @@ object NativeAudio {
     // ---- Studio (Drums; Keys kasnije). part: 0 = drums, 1 = keys. Svira kroz master, sinhrono sa taktom.
     const val PART_DRUMS = 0
     const val PART_KEYS = 1
+    const val PART_CHORDS = 2
     const val TICKS_PER_STEP = 24     // 96 tickova po četvrtini, korak = šesnaestina
     const val STUDIO_STOPPED = 0
     const val STUDIO_QUEUED = 1
@@ -146,4 +147,6 @@ object NativeAudio {
     // MIDI klavijatura uživo: pitch bend u polutonovima, mod točak 0..1 (otvara filter)
     external fun synthPitchBend(semitones: Float)
     external fun synthModWheel(amount: Float)
+    /** Parametar sintisajzera dijela (PART_KEYS ili PART_CHORDS: svaki ima svoj sintisajzer). */
+    external fun synthPartSetParam(part: Int, id: Int, value: Float)
 }

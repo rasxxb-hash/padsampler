@@ -183,10 +183,12 @@ bool Studio::Queue::pop(Cmd& c) {
 
 // ------------------------------------------------------------------ Studio: kontrola
 
-Studio::Studio()
-    : mSynth(std::make_unique<Synth>()),
-      mArp(std::make_unique<Arpeggiator>(*mSynth, *mSynth)),
-      mFx(std::make_unique<KeysFx>(*mSynth)) {
+Studio::Studio() {
+    for (auto& c : mChains) {
+        c.syn = std::make_unique<Synth>();
+        c.arp = std::make_unique<Arpeggiator>(*c.syn, *c.syn);
+        c.fx = std::make_unique<KeysFx>(*c.syn);
+    }
     for (auto& p : mPosOut) p.store(-1.0f, std::memory_order_relaxed);
     for (auto& t : mTransportOut) t.store(kStudioStopped, std::memory_order_relaxed);
 }
@@ -234,8 +236,8 @@ float Studio::positionTicks(int part) const {
 
 Instrument* Studio::instrument(int part) {
     if (part == kPartDrums) return &mDrums;
-    if (part == kPartKeys) return mArp.get();
-    return nullptr;
+    const int c = chainOf(part);
+    return c < 0 ? nullptr : mChains[c].arp.get();
 }
 
 // ------------------------------------------------------------------ Studio: offline render
@@ -258,9 +260,9 @@ std::vector<float> Studio::renderOffline(int part, double bpm, int sampleRate) {
             kit->setLaneGain(lane, mDrums.laneGain(lane));
         }
         inst = kit.get();
-    } else if (part == kPartKeys) {
+    } else if (chainOf(part) >= 0) {
         syn = std::make_unique<Synth>();
-        syn->copyParamsFrom(*mSynth);          // uključuje i parametre arpeggiatora
+        syn->copyParamsFrom(*mChains[chainOf(part)].syn);          // uključuje i parametre arpeggiatora
         arp = std::make_unique<Arpeggiator>(*syn, *syn);
         fx = std::make_unique<KeysFx>(*syn);     // efekti: rep iz prvog prolaza se čuje na početku (loop bez šava)
         inst = arp.get();
@@ -414,8 +416,9 @@ void Studio::renderPiece(float* out, int32_t frames, int sampleRate, int64_t bar
         float* buf = mScratch.data();
         std::fill_n(buf, static_cast<size_t>(frames) * 2, 0.0f);
         // arp prati globalni takt (i kad pattern ne svira): apsolutna pozicija u dobama
-        if (p == kPartKeys) {
-            mArp->sync(static_cast<double>(barCount) * 4.0 + barPos * 4.0 / framesPerBar, 4.0 / framesPerBar);
+        const int chain = chainOf(p);
+        if (chain >= 0) {
+            mChains[chain].arp->sync(static_cast<double>(barCount) * 4.0 + barPos * 4.0 / framesPerBar, 4.0 / framesPerBar);
         }
         if (mTransport[p] == kStudioPlaying && pat != nullptr) {
             const int64_t rel = barCount - mStartBar[p];
@@ -433,7 +436,7 @@ void Studio::renderPiece(float* out, int32_t frames, int sampleRate, int64_t bar
         }
 
         // Keys: efekti (rep reverba i delaya teče i kad ništa ne svira)
-        if (p == kPartKeys) mFx->process(buf, frames, sampleRate, framesPerBar / 4.0);
+        if (chain >= 0) mChains[chain].fx->process(buf, frames, sampleRate, framesPerBar / 4.0);
         const float target = part.mute ? 0.0f : part.gain;
         for (int32_t f = 0; f < frames; ++f) {
             part.gainSmooth += (target - part.gainSmooth) * smoothCoef;

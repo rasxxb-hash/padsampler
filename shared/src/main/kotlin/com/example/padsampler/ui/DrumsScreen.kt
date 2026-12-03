@@ -692,12 +692,12 @@ internal fun MoreMenu(onImport: () -> Unit, onClear: () -> Unit) {
 
 /** LENGTH ▾: dužina patterna (1/2/4/8 taktova) u padajućem meniju (Drums i Keys). */
 @Composable
-internal fun LengthMenu(bars: Int, onSelect: (Int) -> Unit) {
+internal fun LengthMenu(bars: Int, options: List<Int> = DrumLayout.BAR_OPTIONS, onSelect: (Int) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         StudioChip("LENGTH  ${if (bars == 1) "1 bar" else "$bars bars"}  ▾", false) { open = true }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            for (b in DrumLayout.BAR_OPTIONS) {
+            for (b in options) {
                 DropdownMenuItem(
                     text = { Text((if (b == 1) "1 bar" else "$b bars") + if (b == bars) "  ✓" else "") },
                     onClick = { onSelect(b); open = false }

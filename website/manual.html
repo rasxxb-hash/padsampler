@@ -35,6 +35,7 @@
       <li><a href="#mixer">Mixer</a></li>
       <li><a href="#drums">Drums</a></li>
       <li><a href="#keys">Keys</a></li>
+      <li><a href="#chords">Chords</a></li>
       <li><a href="#print">Print to pad</a></li>
       <li><a href="#sessions">Sessions and set list</a></li>
       <li><a href="#link">Ableton Link</a></li>
@@ -50,7 +51,7 @@
 
   <article class="doc">
     <h1>PadSampler Manual</h1>
-    <p class="muted">For PadSampler 2.0 on Android and Windows. Both versions work the same way; differences are noted.</p>
+    <p class="muted">For PadSampler 2.1 on Android and Windows. Both versions work the same way; differences are noted.</p>
 
     <!-- ===================================================== -->
     <h2 id="start">1. Getting started</h2>
@@ -69,14 +70,13 @@
     <!-- ===================================================== -->
     <h2 id="screen">2. The screen</h2>
     <figure>
-      <img src="images/session.png?v=202" width="1920" height="1200" loading="lazy" alt="Session screen">
+      <img src="images/session.png?v=210" width="1920" height="1200" loading="lazy" alt="Session screen">
       <figcaption>Session screen with scene 2 playing.</figcaption>
     </figure>
     <h3>Top bar (the same on every screen)</h3>
     <ul>
-      <li><b>SESSION · MIXER · DRUMS · KEYS</b>: the four screens.</li>
-      <li><b>Session name</b>: the name of the current session.</li>
-      <li><b>SET 0:00</b> (left column, above the clock): the set timer. It starts by itself with the first clip (or Drums / Keys) and keeps running until
+      <li><b>SESSION · MIXER · DRUMS · KEYS · CHORDS</b>: the five screens.</li>
+      <li><b>SET 0:00</b> (left column, under EDIT): the set timer. It starts by itself with the first clip (or Drums / Keys) and keeps running until
         you reset it. Tap it to choose a set length (15–120 min) and whether it shows the elapsed (<code>32:14 / 45:00</code>)
         or the remaining time. The last 5 minutes turn orange; after the end it turns red and counts the extra time
         (<code>+2:10</code>). No sounds, no pop-ups.</li>
@@ -86,12 +86,12 @@
     </ul>
     <h3>Left rail</h3>
     <ul>
-      <li><b>☰</b> opens the menu: load samples, save / export / load / new session, set list, Link options, status
+      <li><b>☰</b> opens the menu: the loaded session name (under SESSION), load samples, save / export / load / new session, set list, Link options, status
         (MIDI and audio output) and About.</li>
       <li><b>edit / done</b>: edit mode for putting samples on pads.</li>
-      <li><b>Clock and battery</b>: the current time and the battery level on Android and Windows laptops (orange below 20 %, red below 10 %,
+      <li><b>Battery</b> (above KILL SWITCH): the battery level on Android and Windows laptops (orange below 20 %, red below 10 %,
         a mint lightning bolt while charging).</li>
-      <li><b>KILL SWITCH</b> (red, bottom left): stops everything immediately, including Drums and Keys. Always within reach.</li>
+      <li><b>KILL SWITCH</b> (red, bottom left): stops everything immediately, including Drums, Keys and Chords. Always within reach.</li>
     </ul>
     <h3>Master</h3>
     <p>The master fader and meter are on the right, with <b>M</b> (mute) below.</p>
@@ -107,7 +107,7 @@
           <li><b>Choose a file from storage</b>: pick a WAV, AIFF or MP3 file directly.</li>
           <li><b>Loop</b> (repeats until stopped) or <b>One-shot</b> (plays to the end once).</li>
           <li><b>Original BPM of this sample</b>: the tempo the sample was made at. <b>Set for all samples</b> applies it to every pad.</li>
-          <li><b>Edit in Drums / Edit in Keys</b>: for pads made with <a href="#print">Print to pad</a>.</li>
+          <li><b>Edit in Drums / Keys / Chords</b>: for pads made with <a href="#print">Print to pad</a>.</li>
           <li><b>Remove sample</b>.</li>
         </ul>
       </li>
@@ -165,7 +165,7 @@
     <!-- ===================================================== -->
     <h2 id="mixer">7. Mixer</h2>
     <figure>
-      <img src="images/mixer.png?v=202" width="1920" height="1200" loading="lazy" alt="Mixer screen">
+      <img src="images/mixer.png?v=210" width="1920" height="1200" loading="lazy" alt="Mixer screen">
     </figure>
     <ul>
       <li>For each of the 8 tracks: <b>FX</b>, <b>PAN</b>, level meter, <b>fader</b> with dB value, <b>M</b> (mute) and <b>S</b> (solo).</li>
@@ -187,7 +187,7 @@
     <!-- ===================================================== -->
     <h2 id="drums">8. Drums</h2>
     <figure>
-      <img src="images/drums.png?v=202" width="1920" height="1200" loading="lazy" alt="Drums step sequencer">
+      <img src="images/drums.png?v=210" width="1920" height="1200" loading="lazy" alt="Drums step sequencer">
     </figure>
     <h3>Pattern</h3>
     <ul>
@@ -225,13 +225,13 @@
     <!-- ===================================================== -->
     <h2 id="keys">9. Keys</h2>
     <figure>
-      <img src="images/keys-synth.png?v=202" width="1920" height="1200" loading="lazy" alt="Keys synth panel">
+      <img src="images/keys-synth.png?v=210" width="1920" height="1200" loading="lazy" alt="Keys synth panel">
       <figcaption>The synth panel. Drag a knob up or down; double-tap resets it.</figcaption>
     </figure>
     <h3>The synth</h3>
     <ul>
       <li><b>PRESET</b>: ◀ ▶ step through presets; <b>…</b> shows the list (60 built-in, grouped as Bass, Lead, Pad, Keys, Orchestra, FX; Orchestra = analog-style trumpet, brass section, sax, clarinet, flute, oboe, violin, cello, strings, pizzicato and harmonica) and lets you save or delete your own.</li>
-      <li><b>GLIDE</b>, <b>VOICES</b> (mono = one voice with legato, or up to 8 for chords), <b>VIBRATO</b> (pitch wobble that starts a moment after the note, like a real player), <b>VOLUME</b>.</li>
+      <li><b>GLIDE</b>, <b>VOICES</b> (8 by default, so chords play; turn it down to mono for one voice with legato), <b>VIBRATO</b> (pitch wobble that starts a moment after the note, like a real player), <b>VOLUME</b>.</li>
       <li><b>OSCILLATORS 1–3</b>: <b>WAVE</b> (triangle, saw, square, wide and narrow pulse; tap to change), <b>OCT</b>, <b>DETUNE</b> (oscillators 2 and 3).</li>
       <li><b>MIXER</b>: level of each oscillator and <b>NOISE</b>.</li>
       <li><b>FILTER</b>: 24 dB ladder low-pass: <b>CUTOFF</b>, <b>EMPHASIS</b> (resonance), <b>CONTOUR</b> (how much the filter envelope opens it),
@@ -248,7 +248,7 @@
     </ul>
     <h3>Piano roll</h3>
     <figure>
-      <img src="images/keys.png?v=202" width="1920" height="1200" loading="lazy" alt="Keys piano roll">
+      <img src="images/keys.png?v=210" width="1920" height="1200" loading="lazy" alt="Keys piano roll">
     </figure>
     <ul>
       <li><b>KEY</b> and scale (Major, Minor, Dorian, Phrygian, Mixolydian, Harmonic minor, pentatonics, Blues, Chromatic):
@@ -268,19 +268,41 @@
     <p><b>REC GRID</b> (1/16 or 1/8) sets how note starts are quantized. One recording pass is one undo step.</p>
 
     <!-- ===================================================== -->
-    <h2 id="print">10. Print to pad</h2>
-    <p><b>PRINT TO PAD</b> (on Drums and Keys) renders the pattern into a WAV loop and puts it on a pad, so you can
+    <h2 id="chords">10. Chords</h2>
+    <p>A chord progression that plays in time with its own synth, with the current and the next chord shown big, so the
+      whole band can read them. Open it with the <b>CHORDS</b> tab or the Launchpad <b>User</b> button.</p>
+    <figure>
+      <img src="images/chords.png?v=210" width="1920" height="1200" loading="lazy" alt="Chords screen">
+      <figcaption>The Chords screen while the progression plays: the current chord big, the next one beside it.</figcaption>
+    </figure>
+    <ul>
+      <li><b>KEY</b> and <b>MAJOR / MINOR</b>: the key. Changing the key transposes all chords.</li>
+      <li><b>LENGTH</b>: 1, 2, 4, 8, 12 or 16 bars, one chord per bar. <b>½ SPLIT</b> puts two chords in one bar.</li>
+      <li><b>PROGRESSION</b>: ready progressions (Pop I–V–vi–IV, Axis, 50s, Canon, Jazz ii–V–I, 12-bar Blues, three minor ones)
+        in the current key.</li>
+      <li><b>STYLE</b>: how the chords are played: HOLD, PULSE, STABS, OFFBEAT, 8THS, STRUM, ARP UP, ARP UP/DN.</li>
+      <li><b>SMOOTH</b> keeps the chord notes close together (voice leading); <b>BASS</b> adds the root an octave below.
+        <b>OCTAVE − / +</b> moves everything.</li>
+      <li><b>SOUND</b>: any Keys preset (◀ ▶ or tap the name), plus <b>VOLUME</b> and <b>REVERB</b>.</li>
+      <li>Tap a bar to select it (and hear it). Below: the chords of the key (I…VII, coloured by function: tonic blue,
+        subdominant green, dominant orange), the chord type (maj, m, 7, maj7, sus4, add9…), any root, <b>REST</b> and ◀ ▶.</li>
+      <li>CLEAR ALL and <b>PRINT TO PAD</b> like on Drums and Keys.</li>
+    </ul>
+
+    <!-- ===================================================== -->
+    <h2 id="print">11. Print to pad</h2>
+    <p><b>PRINT TO PAD</b> (on Drums, Keys and Chords) renders the pattern into a WAV loop and puts it on a pad, so you can
       launch it like any other clip.</p>
     <ul>
       <li>Pick the pad in the window that opens (all 6 × 8 pads; on a phone, scroll the window). A pad that already has a sample is replaced.</li>
       <li>The loop is exactly the pattern length at the current tempo, and seamless: delay and reverb tails continue into the start.</li>
-      <li>Pick a name: Drums, Beat, Percussion, Hats, Fill or FX on Drums; Bass, Chords, Melodic, Lead, Keys, Pads, Arp, Brass, Synth or FX on Keys, or type your own. It becomes the pad label and the folder name when you export the session.</li>
-      <li>The pad remembers the pattern and the sounds. In edit mode open the pad and choose <b>Edit in Drums</b> or
-        <b>Edit in Keys</b> to change it and print again.</li>
+      <li>Pick a name: Drums, Beat, Percussion, Hats, Fill or FX on Drums; Bass, Chords, Melodic, Lead, Keys, Pads, Arp, Brass, Synth or FX on Keys; Chords, Keys, Pads, Strings, Brass or Synth on Chords, or type your own. It becomes the pad label and the folder name when you export the session.</li>
+      <li>The pad remembers the pattern and the sounds. In edit mode open the pad and choose <b>Edit in Drums</b>,
+        <b>Edit in Keys</b> or <b>Edit in Chords</b> to change it and print again.</li>
     </ul>
 
     <!-- ===================================================== -->
-    <h2 id="sessions">11. Sessions and set list</h2>
+    <h2 id="sessions">12. Sessions and set list</h2>
     <p>A session is one song: samples on pads, tempo, mixer, Drums and Keys. All in ☰ → SESSION:</p>
     <ul>
       <li><b>Save session…</b>: give it a name. The same name overwrites.</li>
@@ -297,7 +319,7 @@
       or a tap on a song loads it.</p>
 
     <!-- ===================================================== -->
-    <h2 id="link">12. Ableton Link</h2>
+    <h2 id="link">13. Ableton Link</h2>
     <p>Link keeps PadSampler in time with Ableton Live and other Link apps on the same network. There is no master: anyone can change the tempo.</p>
     <ul>
       <li>Tap <b>LINK</b> in the top bar. It turns green and shows how many other apps are connected. Link is always off when the app starts.</li>
@@ -312,7 +334,7 @@
       much better than a busy home or venue network.</div>
 
     <!-- ===================================================== -->
-    <h2 id="launchpad">13. Launchpad Mini MK3</h2>
+    <h2 id="launchpad">14. Launchpad Mini MK3</h2>
     <p>Plug the Launchpad in over USB. PadSampler switches it to programmer mode and lights it up. The ☰ menu (STATUS) shows whether it is connected.</p>
     <h3>Buttons on every screen</h3>
     <div class="table-wrap"><table>
@@ -322,6 +344,7 @@
       <tr><td>Session</td><td>Switch between Session and Mixer</td></tr>
       <tr><td>Drums</td><td>Drums screen</td></tr>
       <tr><td>Keys</td><td>Keys screen</td></tr>
+      <tr><td>User</td><td>Chords screen</td></tr>
     </table></div>
     <h3>Session</h3>
     <ul>
@@ -349,9 +372,18 @@
         the rows below select the note.</li>
       <li>Bottom right button: Play/Stop. The button above it: REC. ▼ shows / hides the synth knobs.</li>
     </ul>
+    <h3>Chords</h3>
+    <ul>
+      <li>Columns 1–7 are the chords of the key (I…VII), coloured like on screen. Rows from the top: triad, seventh, sus2, sus4,
+        add9, sixth, and the triad an octave lower. A chord plays while you hold the pad; the chord the progression is
+        playing lights white.</li>
+      <li>Bottom row: Play/Stop, octave − / +, and WRITE (last pad, yellow): a pressed chord is written into the selected
+        bar and the next bar is selected.</li>
+      <li>Bottom right button: Play/Stop.</li>
+    </ul>
 
     <!-- ===================================================== -->
-    <h2 id="midikeys">14. MIDI keyboard</h2>
+    <h2 id="midikeys">15. MIDI keyboard</h2>
     <ul>
       <li>Any USB class-compliant MIDI keyboard plays the Keys synth, on every screen. Velocity, pitch bend (±2 semitones)
         and the mod wheel (opens the filter) work.</li>
@@ -364,7 +396,7 @@
     </ul>
 
     <!-- ===================================================== -->
-    <h2 id="windows">15. Windows settings</h2>
+    <h2 id="windows">16. Windows settings</h2>
     <p>The <b>⚙</b> button in the top bar opens the settings:</p>
     <ul>
       <li><b>AUDIO OUTPUT</b>: <b>Driver</b> (WASAPI or ASIO), <b>Device</b>, <b>Buffer</b> (smaller = lower latency, more risk of
@@ -379,18 +411,19 @@
       Settings and the sample library are stored in <code>%APPDATA%\PadSampler</code>.</div>
 
     <!-- ===================================================== -->
-    <h2 id="phone">16. Phone layout</h2>
+    <h2 id="phone">17. Phone layout</h2>
     <p>On a phone (landscape) PadSampler shows a compact layout:</p>
     <ul>
       <li>The master channel is shown only on Session and Mixer. Mixer channels are narrower and have no pan knob
         (pan set on a tablet or computer still applies).</li>
-      <li>Drums and Keys: rarely used buttons (IMPORT MIDI, CLEAR ALL) are in the <b>⋯</b> menu. <b>VEL</b> opens swing and
+      <li>The top bar shows only the logo (no name), so all five tabs fit.</li>
+      <li>Drums, Keys and Chords: rarely used buttons (IMPORT MIDI, CLEAR ALL, undo) are in the <b>⋯</b> menu. On Chords everything below the top row scrolls. <b>VEL</b> opens swing and
         the velocity bar over the grid. Lanes and the piano roll scroll up and down.</li>
       <li>Rows of buttons that don't fit scroll sideways.</li>
     </ul>
 
     <!-- ===================================================== -->
-    <h2 id="live">17. Tips for live use</h2>
+    <h2 id="live">18. Tips for live use</h2>
     <ul>
       <li>Save every song as a session and put them in a set list.</li>
       <li>Android: check ☰ → STATUS: it should say <b>Battery: unrestricted</b> (tap the yellow line to fix it). Turn on Do Not Disturb.</li>
@@ -400,7 +433,7 @@
     </ul>
 
     <!-- ===================================================== -->
-    <h2 id="trouble">18. Troubleshooting</h2>
+    <h2 id="trouble">19. Troubleshooting</h2>
     <h3>No sound</h3>
     <ul>
       <li>Check the master fader and M (mute) and the track faders in the Mixer.</li>

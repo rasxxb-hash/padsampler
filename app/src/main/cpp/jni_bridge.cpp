@@ -283,3 +283,7 @@ JNI_FN(void, synthSetParam)(JNIEnv*, jobject, jint id, jfloat value) { gStudio.s
 JNI_FN(jfloat, synthParam)(JNIEnv*, jobject, jint id) { return gStudio.synth().param(id); }
 JNI_FN(void, synthPitchBend)(JNIEnv*, jobject, jfloat semitones) { gStudio.synth().setPitchBend(semitones); }
 JNI_FN(void, synthModWheel)(JNIEnv*, jobject, jfloat amount) { gStudio.synth().setModWheel(amount); }
+// Sintisajzer bilo kog dijela sa svojim lancem (PART_KEYS, PART_CHORDS); ostali dijelovi: ništa.
+JNI_FN(void, synthPartSetParam)(JNIEnv*, jobject, jint part, jint id, jfloat value) {
+    if (auto* s = gStudio.synthOf(part)) s->setParam(id, value);
+}

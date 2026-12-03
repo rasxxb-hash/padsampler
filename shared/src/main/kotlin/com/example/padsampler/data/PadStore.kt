@@ -40,7 +40,8 @@ class PadStore(baseDir: File) {
                         // stariji pads.json (ili Android bez putanje): tonalitet iz labele (ime foldera) i imena fajla
                         p.optString("key", "").ifBlank { KeyParser.fromPath(label, name) },
                         DrumsJson.fromJson(p.optJSONObject("studio")),
-                        KeysJson.fromJson(p.optJSONObject("keys"))
+                        KeysJson.fromJson(p.optJSONObject("keys")),
+                        ChordsJson.fromJson(p.optJSONObject("chords"))
                     )
                 )
             }
@@ -73,7 +74,8 @@ class PadStore(baseDir: File) {
                 mutes = mutes,
                 master = o.optDouble("master", 1.0).toFloat().coerceIn(0f, 1f),
                 drums = DrumsJson.fromJson(o.optJSONObject("drums")),
-                keys = KeysJson.fromJson(o.optJSONObject("keys"))
+                keys = KeysJson.fromJson(o.optJSONObject("keys")),
+                chords = ChordsJson.fromJson(o.optJSONObject("chords"))
             )
         } catch (e: Exception) {
             SessionData()
@@ -95,6 +97,7 @@ class PadStore(baseDir: File) {
                     .put("key", p.key ?: "")
                     .apply { p.studio?.let { put("studio", DrumsJson.toJson(it)) } }
                     .apply { p.keys?.let { put("keys", KeysJson.toJson(it)) } }
+                    .apply { p.chords?.let { put("chords", ChordsJson.toJson(it)) } }
             )
         }
         val o = JSONObject()
@@ -112,6 +115,7 @@ class PadStore(baseDir: File) {
             .put("pads", pads)
             .apply { data.drums?.let { put("drums", DrumsJson.toJson(it)) } }
             .apply { data.keys?.let { put("keys", KeysJson.toJson(it)) } }
+            .apply { data.chords?.let { put("chords", ChordsJson.toJson(it)) } }
         tmp.writeText(o.toString(2))
         // zamjena u jednom koraku da se fajl ne ošteti pri prekidu (Windows: renameTo ne prepisuje, pa kopija)
         if (!tmp.renameTo(file)) {
