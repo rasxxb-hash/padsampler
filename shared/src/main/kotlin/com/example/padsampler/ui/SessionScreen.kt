@@ -11,6 +11,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -244,7 +245,34 @@ private fun ClipPad(
             .then(if (editMode) Modifier.border(2.dp, EditBorder, shape) else Modifier)
             .clickable { onTap() }
     ) {
-        if (config != null) {
+        // Nizak pad (telefon): jedan red, ime lijevo i tonalitet desno; LOOP/SHOT ne staje.
+        if (config != null) BoxWithConstraints(Modifier.matchParentSize()) {
+            if (maxHeight < 52.dp) {
+                Row(
+                    Modifier.align(Alignment.CenterStart).fillMaxWidth().padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = config.label,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = textColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    config.key?.let { k ->
+                        Text(
+                            text = k,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            color = (if (playing || stopping) Ink else base).copy(alpha = 0.85f),
+                            modifier = Modifier.padding(start = 4.dp)
+                        )
+                    }
+                }
+            } else {
             Text(
                 text = if (config.loop) "LOOP" else "SHOT",
                 fontSize = 9.sp,
@@ -277,6 +305,7 @@ private fun ClipPad(
                     .align(Alignment.BottomStart)
                     .padding(start = 11.dp, end = 8.dp, bottom = 10.dp)
             )
+            }
         }
         if (playing || stopping) {
             Box(
