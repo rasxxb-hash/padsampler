@@ -245,9 +245,10 @@ private fun ClipPad(
             .then(if (editMode) Modifier.border(2.dp, EditBorder, shape) else Modifier)
             .clickable { onTap() }
     ) {
-        // Nizak pad (telefon): jedan red, ime lijevo i tonalitet desno; LOOP/SHOT ne staje.
+        // Nizak pad (telefon): jedan red, ime lijevo i tonalitet desno (samo ako je pad dovoljno širok); LOOP/SHOT ne staje.
         if (config != null) BoxWithConstraints(Modifier.matchParentSize()) {
             if (maxHeight < 52.dp) {
+                val wide = maxWidth >= 96.dp
                 Row(
                     Modifier.align(Alignment.CenterStart).fillMaxWidth().padding(horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -261,7 +262,7 @@ private fun ClipPad(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
-                    config.key?.let { k ->
+                    if (wide) config.key?.let { k ->
                         Text(
                             text = k,
                             fontSize = 10.sp,
