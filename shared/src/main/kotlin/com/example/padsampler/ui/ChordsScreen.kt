@@ -167,7 +167,7 @@ fun ChordsScreen(vm: SamplerViewModel, live: LiveState, modifier: Modifier = Mod
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 CompositionLocalProvider(LocalDense provides true) { settings() }
-                ChordDisplay(c, live, compact = true, modifier = Modifier.fillMaxWidth().height(110.dp))
+                ChordDisplay(c, live, compact = true, modifier = Modifier.fillMaxWidth().height(130.dp))
                 BarGrid(vm, c, live, compact = true, modifier = Modifier.fillMaxWidth())
                 CompositionLocalProvider(LocalDense provides true) { EditPanel(vm, c) }
             }
@@ -263,7 +263,7 @@ private fun ChordsMoreMenu(onClear: () -> Unit) {
 // -------------------------------------------------------------------- krupan prikaz
 
 /**
- * Trenutni akord krupno, sljedeći pored, tačke dobova i takt. Kad progresija ne svira: izabrani takt
+ * Trenutni akord krupno (gore, uvijek u jednom redu), ispod traka: sljedeći akord, tačke dobova i takt. Kad progresija ne svira: izabrani takt
  * (i akord poslije njega).
  */
 @Composable
@@ -285,43 +285,75 @@ private fun ChordDisplay(c: ChordsState, live: LiveState, compact: Boolean, modi
     }
     val beat = if (playing) ((pos % Chords.TICKS_PER_BAR) / Chords.TICKS_PER_BEAT).toInt() else -1
     val shape = rShape(14)
-    Row(
+    Column(
         modifier = modifier
             .clip(shape)
             .background(Lcd)
             .border(1.dp, Color.White.copy(alpha = 0.06f), shape)
-            .padding(horizontal = 16.dp, vertical = if (compact) 6.dp else 12.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 16.dp, vertical = if (compact) 6.dp else 12.dp)
     ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-            Text(
-                now?.name(c.flats) ?: "–", color = functionColor(now, c).let { if (now == null) TextFaint else it },
-                fontSize = if (compact) 46.sp else 84.sp, fontFamily = AppFonts.audiowide, maxLines = 1,
-                overflow = TextOverflow.Clip
+        // trenutni akord: sam gore, uvijek u jednom redu (dugo ime npr. "Asus4" dobije manja slova)
+        Column(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            FitText(
+                now?.name(c.flats) ?: "–",
+                color = if (now == null) TextFaint else functionColor(now, c),
+                maxSize = if (compact) 40f else 110f,
+                modifier = Modifier.fillMaxWidth()
             )
             Text(
                 now?.let { Chords.roman(it, c.root, c.minor) } ?: if (playing) "rest" else "",
-                color = TextDim, fontSize = if (compact) 12.sp else 16.sp, maxLines = 1
+                color = TextDim, fontSize = if (compact) 12.sp else 18.sp, maxLines = 1
             )
         }
-        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 10.dp)) {
+        // traka ispod: sljedeći akord lijevo, dobovi i takt desno
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.08f)))
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = if (compact) 4.dp else 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Text("NEXT", color = TextFaint, fontSize = 10.sp, letterSpacing = 1.5.sp)
-            Text(
-                next?.name(c.flats) ?: "–", color = if (next == null) TextFaint else TextMain,
-                fontSize = if (compact) 22.sp else 36.sp, fontFamily = AppFonts.audiowide, maxLines = 1
+            Spacer(Modifier.width(10.dp))
+            FitText(
+                next?.name(c.flats) ?: "–",
+                color = if (next == null) TextFaint else TextMain,
+                maxSize = if (compact) 22f else 36f,
+                align = TextAlign.Start,
+                modifier = Modifier.weight(1f)
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (b in 0 until 4) {
-                    Box(
-                        Modifier
-                            .size(if (compact) 8.dp else 11.dp)
-                            .clip(rShape(6))
-                            .background(if (b == beat) AccentBright else if (b < beat) AccentDim else Color.White.copy(alpha = 0.12f))
-                    )
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(if (compact) 3.dp else 6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (b in 0 until 4) {
+                        Box(
+                            Modifier
+                                .size(if (compact) 8.dp else 11.dp)
+                                .clip(rShape(6))
+                                .background(if (b == beat) AccentBright else if (b < beat) AccentDim else Color.White.copy(alpha = 0.12f))
+                        )
+                    }
                 }
+                Text("BAR ${barIdx + 1} / ${c.bars}", color = TextDim, fontSize = if (compact) 11.sp else 13.sp, maxLines = 1)
             }
-            Text("BAR ${barIdx + 1} / ${c.bars}", color = TextDim, fontSize = if (compact) 11.sp else 13.sp)
         }
+    }
+}
+
+/**
+ * Ime akorda u fontu Audiowide, uvijek u jednom redu: veličina se smanji da stane u širinu (Audiowide je širok,
+ * ~0.78 em po znaku), najviše [maxSize] sp.
+ */
+@Composable
+private fun FitText(text: String, color: Color, maxSize: Float, modifier: Modifier, align: TextAlign = TextAlign.Center) {
+    BoxWithConstraints(modifier) {
+        val fit = maxWidth.value / (text.length.coerceAtLeast(1) * 0.78f)
+        Text(
+            text, color = color, fontFamily = AppFonts.audiowide, maxLines = 1, softWrap = false,
+            fontSize = minOf(maxSize, fit).sp, textAlign = align, modifier = Modifier.fillMaxWidth(),
+            overflow = TextOverflow.Clip
+        )
     }
 }
 

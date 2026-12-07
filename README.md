@@ -10,7 +10,7 @@ By **[Nerd Instruments](https://nerd-instruments.net)** · Free and open source 
 | Download | |
 |---|---|
 | **Windows** (free) | [Latest installer on GitHub Releases](https://github.com/rasxxb-hash/padsampler/releases/latest) |
-| **Android** (tablet & phone) | Google Play — coming soon |
+| **Android** (tablet & phone) | [Google Play](https://play.google.com/store/apps/details?id=net.nerdinstruments.padsampler) (free) |
 | **Manual** | [nerd-instruments.net](https://nerd-instruments.net) |
 
 ![Session: clip grid with a scene playing](docs/images/session.png)

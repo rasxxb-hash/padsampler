@@ -41,26 +41,34 @@ SESSION
 
 MIXER
 • Fader, level meter, mute, solo and pan for every track, plus a master channel.
+• FX on every track: reverb and tempo-synced delay sends and a 3-band EQ.
+• DJ filter and an always-on limiter on the master.
 
 DRUMS
 • 8-lane step sequencer, 1 to 8 bars, swing and velocity per step, undo/redo.
-• Built-in drum machine with 808, 909, Electro and Lo-Fi kits. Tune and shape every sound, or use your own samples.
+• Built-in drum machine with 808, 909, Electro, Lo-Fi, acoustic (Acoustic, Rock, Jazz) and Percussion kits. Tune and shape every sound, or use your own samples.
 • Import drum parts from MIDI files.
 
 KEYS
-• A classic three-oscillator synth with a 24 dB ladder filter, two envelopes, glide, mono and poly modes.
-• 27 built-in presets, save your own.
+• A classic three-oscillator synth with a 24 dB ladder filter, two envelopes, glide, vibrato and up to 8 voices, so it plays chords.
+• 60 built-in presets, from basses and pads to analog-style trumpet, sax and strings. Save your own.
 • Arpeggiator, drive, chorus, tempo-synced delay and reverb.
 • Piano roll in your scale. Draw notes or record live with count-in.
 • Import melodies from MIDI files.
 
+CHORDS
+• A chord progression that plays in time with its own synth. The current and next chord are shown in big letters, so the whole band can read them.
+• 1 to 16 bars, any key, major or minor, ready progressions (Pop, Canon, Jazz ii–V–I, 12-bar Blues, minor...).
+• 8 playing styles from held pads to stabs, strums and arpeggios, smooth voice leading and bass.
+• Every chord of your key on the Launchpad.
+
 PRINT TO PAD
-• Turn any Drums or Keys pattern into a seamless loop on a pad, ready to launch.
+• Turn any Drums, Keys or Chords pattern into a seamless loop on a pad, ready to launch.
 
 SYNC AND CONTROL
 • Ableton Link: shared tempo, beat and start/stop with Ableton Live and other Link apps on the same Wi-Fi.
 • Link Audio: send the master output straight into Ableton Live.
-• Novation Launchpad Mini MK3 over USB: clip grid, scenes, mixer, drum steps and a keyboard in your scale, with LED feedback.
+• Novation Launchpad Mini MK3 over USB: clip grid, scenes, mixer, drum steps, a keyboard in your scale and chords of your key, with LED feedback.
 • Any class-compliant USB MIDI keyboard plays the synth, with MIDI learn for every knob.
 
 SESSIONS AND SET LIST
